@@ -1,1 +1,9 @@
-.env.local
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+*.log
+.vite
