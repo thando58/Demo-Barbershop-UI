@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Clock3, Instagram, Map
 import { services, addOns } from './data/services'
 import CutFinder from './components/CutFinder'
 import BookingModal from './components/BookingModal'
+import ManageBooking from './components/ManageBooking'
 
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Mall+of+Africa+Midrand+Gauteng'
 const MEDIA_ROOT = `${import.meta.env.BASE_URL}images/`
@@ -67,6 +68,7 @@ function App() {
     </main>
     <footer className="site-footer"><a className="brand footer-brand" href="#home"><span className="brand-mark"><Scissors size={17}/></span><span>BRO<span className="brand-dot">.</span>CODE<small>MALL OF AFRICA</small></span></a><span className="footer-center">GOOD CUTS. GOOD COMPANY.</span><span className="footer-copy">© 2026 BRO CODE · DEMO WEBSITE</span><button className="back-top" onClick={()=>scrollTo('home')}>BACK TO TOP ↑</button></footer>
     <BookingModal open={booking} onClose={()=>setBooking(false)} initialService={bookingService}/>
+    <ManageBooking onBookAgain={()=>setBookingFor()}/>
   </>
 }
 

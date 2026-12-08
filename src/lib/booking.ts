@@ -1,12 +1,13 @@
 import { supabase } from './supabase'
 
 export const SHOP_TZ = 'Africa/Johannesburg'
-// Flip to true in Step 3, once confirmation emails are actually being sent.
+// True once the send-booking-email function is deployed and the database webhook is set up.
 export const EMAIL_CONFIRMATIONS = false
 
 export type DbService = { id: string; name: string; category: string; price_zar: number; duration_minutes: number; description: string | null; popular: boolean }
 export type DbBarber = { id: string; name: string; bio: string | null; photo_url: string | null; specialties: string[] }
 export type Confirmation = { bookingId: string; startsAt: string; endsAt: string }
+export type ManagedBooking = { booking_id: string; status: 'confirmed' | 'cancelled' | 'completed' | 'no_show'; service_name: string; price_zar: number; barber_name: string; starts_at: string; ends_at: string; customer_name: string }
 export type NewBooking = { barberId: string; serviceId: string; startsAt: string; name: string; email: string; phone: string; notes: string; consent: boolean }
 
 function client() {
@@ -57,6 +58,17 @@ export async function createBooking(b: NewBooking): Promise<Confirmation> {
   if (error) throw error
   const r = data as { booking_id: string; starts_at: string; ends_at: string }
   return { bookingId: r.booking_id, startsAt: r.starts_at, endsAt: r.ends_at }
+}
+
+// Manage a booking from the secret link in the confirmation email (no account needed)
+export async function getBookingByToken(token: string): Promise<ManagedBooking | null> {
+  const { data, error } = await client().rpc('get_booking_by_token', { p_token: token })
+  if (error) throw error
+  return (data as ManagedBooking | null) ?? null
+}
+export async function cancelBookingByToken(token: string): Promise<void> {
+  const { error } = await client().rpc('cancel_booking_by_token', { p_token: token })
+  if (error) throw error
 }
 
 // ---- dates & times: always shown in shop time (South Africa), whatever the visitor's device says ----
