@@ -1,0 +1,6 @@
+project_id = "kcrumbxhttufluyavqlp"
+
+# Called by the database webhook, which authenticates with its own secret header
+# (x-webhook-secret), so Supabase's JWT check is switched off for this function.
+[functions.send-booking-email]
+verify_jwt = false

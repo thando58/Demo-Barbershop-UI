@@ -34,3 +34,11 @@
 .booking-form .bk-consent input{flex:none;width:16px;height:16px;margin-top:2px;padding:0;accent-color:#526418}
 @media(max-width:760px){.booking-modal .bk-title{font-size:36px}.bk-slots{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){.bk-spin{animation:none}}
+/* Manage-booking dialog */
+.bk-status{font-weight:700}
+.bk-status-confirmed{color:#4c5e1a}
+.bk-status-cancelled,.bk-status-no_show{color:#a43a2b}
+.booking-modal .bk-danger{background:transparent;color:#a43a2b;border:1px solid #a43a2b}
+.booking-modal .bk-danger:hover:not(:disabled){background:#a43a2b;color:#fff}
+.bk-confirm{margin-top:6px;padding:14px;border:1px solid #c3c1b6;background:rgba(23,24,21,.04);font-size:12px;line-height:1.6}
+.bk-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}

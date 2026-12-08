@@ -118,7 +118,7 @@ export default function BookingModal({ open, onClose, initialService = '' }: { o
       : step === 'done' && done && service && barber ? <div className="success-state">
         <span className="success-icon"><Check /></span><p className="eyebrow">BOOKING CONFIRMED</p><h2 id="booking-title">See you<br />there.</h2>
         <div className="bk-summary bk-summary-done"><strong>{service.name}</strong><span>with {barber.name} · {service.duration_minutes} min · R{service.price_zar}</span><span className="bk-when">{fmtDateLong(done.startsAt)} · {fmtTime(done.startsAt)}</span></div>
-        <p>{EMAIL_CONFIRMATIONS ? <>We’ve emailed your confirmation to <strong>{form.email.trim()}</strong>.</> : 'Screenshot or note these details. Pay in the shop on the day.'}</p>
+        <p>{EMAIL_CONFIRMATIONS ? <>A confirmation is on its way to <strong>{form.email.trim()}</strong>, with a link to cancel if your plans change. Check your spam folder if it doesn’t arrive in a few minutes. Pay in the shop on the day.</> : 'Screenshot or note these details. Pay in the shop on the day.'}</p>
         <button className="button button-lime" onClick={onClose}>Done</button>
       </div>
 
