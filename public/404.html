@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bro Code</title>
+  </head>
+  <body>
+    <script>
+      const base = '/Demo-Barbershop-UI/'
+      const path = location.pathname.startsWith(base)
+        ? location.pathname.slice(base.length)
+        : location.pathname.replace(/^\/+/, '')
+      const destination = new URL(base, location.origin)
+      destination.searchParams.set('route', `/${path}`)
+      for (const [key, value] of new URLSearchParams(location.search)) {
+        if (key !== 'route') destination.searchParams.append(key, value)
+      }
+      destination.hash = location.hash
+      location.replace(destination.toString())
+    </script>
+  </body>
+</html>

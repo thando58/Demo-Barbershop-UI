@@ -1,4 +1,4 @@
-// Supabase Edge Function: emails the customer when a booking is created or cancelled.
+// Supabase Edge Function: emails the customer when a booking is created, cancelled, or rescheduled.
 // Triggered by a Database Webhook on public.bookings (INSERT + UPDATE), so it runs
 // on the server and cannot be skipped or faked from the browser.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -33,12 +33,26 @@ Deno.serve(async req => {
   // 2. Decide whether this event needs an email
   let payload: { type?: string; record?: Record<string, unknown>; old_record?: Record<string, unknown> | null }
   try { payload = await req.json() } catch { return json({ error: 'bad json' }, 400) }
-  const rec = payload.record as (Booking & { status: string; barber_id: string; email_sent_at: string | null }) | undefined
+  const rec = payload.record as (Booking & {
+    status: string; barber_id: string; email_sent_at: string | null; is_walk_in?: boolean
+  }) | undefined
   if (!rec) return json({ skipped: 'no record' })
+  if (rec.is_walk_in) return json({ skipped: 'walk-in booking' })
 
   let kind: Kind | null = null
   if (payload.type === 'INSERT' && rec.status === 'confirmed') kind = 'confirmed'
-  else if (payload.type === 'UPDATE' && rec.status === 'cancelled' && payload.old_record?.status !== 'cancelled') kind = 'cancelled'
+  else if (payload.type === 'UPDATE' && rec.status === 'cancelled' && payload.old_record?.status !== 'cancelled') {
+    kind = 'cancelled'
+  } else if (
+    payload.type === 'UPDATE' &&
+    rec.status === 'confirmed' &&
+    payload.old_record?.status === 'confirmed' &&
+    (rec.starts_at !== payload.old_record.starts_at ||
+      rec.ends_at !== payload.old_record.ends_at ||
+      rec.barber_id !== payload.old_record.barber_id)
+  ) {
+    kind = 'rescheduled'
+  }
   if (!kind) return json({ skipped: 'nothing to send' })
   if (kind === 'confirmed' && rec.email_sent_at) return json({ skipped: 'already sent' })
 
@@ -58,19 +72,22 @@ Deno.serve(async req => {
 
   // 4. Send through Resend. The Idempotency-Key means a repeated webhook can never double-send.
   const replyTo = env('REPLY_TO')
+  const idempotencyKey = kind === 'rescheduled'
+    ? `booking-${rec.id}-${kind}-${rec.barber_id}-${rec.starts_at}-${rec.ends_at}`
+    : `booking-${rec.id}-${kind}`
   const res = await fetch(env('RESEND_API_URL', 'https://api.resend.com/emails'), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${env('RESEND_API_KEY')}`,
       'Content-Type': 'application/json',
-      'Idempotency-Key': `booking-${rec.id}-${kind}`,
+      'Idempotency-Key': idempotencyKey,
     },
     body: JSON.stringify({
       from: env('EMAIL_FROM', 'Bro Code <onboarding@resend.dev>'),
       to: [rec.customer_email],
       ...(replyTo ? { reply_to: replyTo } : {}),
       subject, html, text,
-      ...(kind === 'confirmed' ? { attachments: [{ filename: 'booking.ics', content: toBase64(buildIcs(rec, barberName, shop)) }] } : {}),
+      ...(kind !== 'cancelled' ? { attachments: [{ filename: 'booking.ics', content: toBase64(buildIcs(rec, barberName, shop)) }] } : {}),
     }),
   })
   if (!res.ok) {

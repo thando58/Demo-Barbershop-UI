@@ -502,22 +502,11 @@ from public.barbers b cross join generate_series(0, 6) as d;
 
 
 -- =====================================================================
--- 7. CREATING THE OWNER AND BARBER LOGINS (do this AFTER the script ran)
+-- 7. STAFF LOGINS
 -- =====================================================================
--- a) Dashboard → Authentication → Users → "Add user" → email + password,
---    tick "Auto Confirm User". Copy the new user's UUID.
--- b) In the SQL Editor (it runs as admin, so it bypasses RLS):
---
---    -- the owner:
---    insert into public.staff_roles (user_id, role)
---    values ('<OWNER-USER-UUID>', 'owner');
---
---    -- a barber (link the login to their row in public.barbers):
---    insert into public.staff_roles (user_id, role, barber_id)
---    values ('<BARBER-USER-UUID>', 'barber', '<BARBER-ROW-UUID>');
---
--- c) Authentication → Sign In / Providers (or Settings) → DISABLE
---    "Allow new users to sign up". Staff accounts are created by you only.
+-- Run supabase/002_staff_portals.sql next. Then follow README.md to create
+-- and register the first manager. Managers create barber accounts from the
+-- protected dashboard; do not use the legacy 'owner' role instructions.
 
 
 -- =====================================================================

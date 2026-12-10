@@ -1,4 +1,6 @@
 import { defineConfig } from 'vite'
 
-// Relative build paths let the site run both at a domain root and under a GitHub repo path.
-export default defineConfig({ base: './' })
+// GitHub Pages serves this project from its repository subpath; local dev runs at /.
+export default defineConfig(({ mode }) => ({
+  base: mode === 'production' ? '/Demo-Barbershop-UI/' : '/',
+}))

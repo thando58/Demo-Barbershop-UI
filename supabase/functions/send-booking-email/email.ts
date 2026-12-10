@@ -12,7 +12,7 @@ export type Booking = {
   cancel_token: string
 }
 export type Shop = { name: string; address: string; phone: string; siteUrl: string; mapsUrl: string }
-export type Kind = 'confirmed' | 'cancelled'
+export type Kind = 'confirmed' | 'cancelled' | 'rescheduled'
 
 // Customer-supplied text (their name!) goes into HTML, so it MUST be escaped.
 export const esc = (s: string) =>
@@ -29,16 +29,22 @@ export const manageUrl = (shop: Shop, token: string) => `${shop.siteUrl}/#manage
 export function renderEmail(kind: Kind, b: Booking, barberName: string, shop: Shop) {
   const first = b.customer_name.trim().split(/\s+/)[0]
   const when = `${dateLong(b.starts_at)} at ${timeOf(b.starts_at)}`
-  const done = kind === 'confirmed'
-  const subject = done
+  const cancelled = kind === 'cancelled'
+  const confirmed = kind === 'confirmed'
+  const done = !cancelled
+  const subject = confirmed
     ? `Booking confirmed: ${b.service_name}, ${dateShort(b.starts_at)} at ${timeOf(b.starts_at)}`
-    : `Booking cancelled: ${b.service_name}, ${dateShort(b.starts_at)}`
-  const heading = done ? 'You’re booked.' : 'Booking cancelled.'
-  const intro = done
+    : cancelled
+      ? `Booking cancelled: ${b.service_name}, ${dateShort(b.starts_at)}`
+      : `Booking updated: ${b.service_name}, ${dateShort(b.starts_at)} at ${timeOf(b.starts_at)}`
+  const heading = confirmed ? 'You’re booked.' : cancelled ? 'Booking cancelled.' : 'Your booking changed.'
+  const intro = confirmed
     ? `Hi ${first}, your chair is reserved. Here are the details.`
-    : `Hi ${first}, this booking has been cancelled. If that wasn’t you, please phone the shop.`
-  const buttonLabel = done ? 'View or cancel booking' : 'Book again'
-  const buttonUrl = done ? manageUrl(shop, b.cancel_token) : shop.siteUrl
+    : cancelled
+      ? `Hi ${first}, this booking has been cancelled. If that wasn’t you, please phone the shop.`
+      : `Hi ${first}, your appointment details have been updated. Here is the latest schedule.`
+  const buttonLabel = cancelled ? 'Book again' : confirmed ? 'View or cancel booking' : 'View updated booking'
+  const buttonUrl = cancelled ? shop.siteUrl : manageUrl(shop, b.cancel_token)
   const rows: [string, string][] = [
     ['Service', b.service_name],
     ['Barber', barberName],
@@ -47,11 +53,15 @@ export function renderEmail(kind: Kind, b: Booking, barberName: string, shop: Sh
     ['Price', `R${b.price_zar} (pay in the shop)`],
     ['Where', `${shop.name}, ${shop.address}`],
   ]
-  const note = done
+  const note = confirmed
     ? `Online cancellation closes 2 hours before your appointment. After that, please phone the shop on ${shop.phone}. A calendar invite is attached.`
-    : `We’d love to see you another time.`
+    : cancelled
+      ? `We’d love to see you another time.`
+      : `Please use the updated appointment details above. A refreshed calendar invite is attached.`
 
-  const preheader = done ? `${b.service_name} with ${barberName}, ${when}` : `Your ${b.service_name} booking was cancelled`
+  const preheader = cancelled
+    ? `Your ${b.service_name} booking was cancelled`
+    : `${b.service_name} with ${barberName}, ${when}`
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f1eee5;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#171815">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>

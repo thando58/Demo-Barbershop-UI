@@ -4,3 +4,8 @@ project_id = "kcrumbxhttufluyavqlp"
 # (x-webhook-secret), so Supabase's JWT check is switched off for this function.
 [functions.send-booking-email]
 verify_jwt = false
+
+# The function validates the caller's access token and manager role itself,
+# then uses the server-only service role key to provision Auth users.
+[functions.manage-staff]
+verify_jwt = false

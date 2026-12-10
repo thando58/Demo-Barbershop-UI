@@ -4,8 +4,9 @@ export const SHOP_TZ = 'Africa/Johannesburg'
 // True once the send-booking-email function is deployed and the database webhook is set up.
 export const EMAIL_CONFIRMATIONS = false
 
-export type DbService = { id: string; name: string; category: string; price_zar: number; duration_minutes: number; description: string | null; popular: boolean }
+export type DbService = { id: string; name: string; category: 'Haircuts' | 'Beard & Grooming' | 'Combos'; price_zar: number; duration_minutes: number; description: string | null; popular: boolean }
 export type DbBarber = { id: string; name: string; bio: string | null; photo_url: string | null; specialties: string[] }
+export type PublicShopSettings = { is_open: boolean; opens_at: string; closes_at: string }
 export type Confirmation = { bookingId: string; startsAt: string; endsAt: string }
 export type ManagedBooking = { booking_id: string; status: 'confirmed' | 'cancelled' | 'completed' | 'no_show'; service_name: string; price_zar: number; barber_name: string; starts_at: string; ends_at: string; customer_name: string }
 export type NewBooking = { barberId: string; serviceId: string; startsAt: string; name: string; email: string; phone: string; notes: string; consent: boolean }
@@ -31,6 +32,12 @@ export async function loadServices(): Promise<DbService[]> {
     .order('sort_order')
   if (error) throw error
   return (data ?? []) as DbService[]
+}
+
+export async function loadShopSettings(): Promise<PublicShopSettings> {
+  const { data, error } = await client().from('shop_settings').select('is_open,opens_at,closes_at').eq('id', 1).single()
+  if (error) throw error
+  return data as PublicShopSettings
 }
 
 export async function loadBarbersFor(serviceId: string): Promise<DbBarber[]> {
